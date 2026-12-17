@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VoltFix — Elektron texnika ta'miri: xizmatlar va narxlar jadvali</title>
+<meta name="description" content="Elektron texnika ta'miri: smartfon, noutbuk, televizor, maishiy texnika. Xizmatlar va narxlar jadvali, narx kalkulyatori. Muallif: Rasulov Akbar." />
+<meta name="author" content="Rasulov Akbar" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23111'/><path d='M18 4 8 18h7l-2 10 11-15h-7z' fill='%23d4ff3a'/></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f3f1ea;
+    --paper:#fbfaf6;
+    --ink:#111110;
+    --ink-2:#55534d;
+    --line:#d9d5ca;
+    --volt:#d4ff3a;
+    --volt-ink:#5c7300;
+    --hot:#ff5a1f;
+    --radius:22px;
+    --mono:'JetBrains Mono', ui-monospace, monospace;
+    --display:'Unbounded', system-ui, sans-serif;
+    --body:'Manrope', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--body);color:var(--ink);background:var(--bg);
+    line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:48px 48px;
+    background-position:-1px -1px;
+  }
+  body::before{ /* fade grid */
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+    background:radial-gradient(ellipse at 50% 0%, transparent 0%, var(--bg) 70%);
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  .wrap{width:min(1200px, 100% - 40px);margin-inline:auto}
+  .mono{font-family:var(--mono)}
+  ::selection{background:var(--volt);color:var(--ink)}
+
+  /* ---------- NAV ---------- */
+  .nav{position:sticky;top:14px;z-index:50;margin-top:14px}
+  .nav-inner{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    background:rgba(251,250,246,.82);backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:999px;padding:10px 10px 10px 22px;
+  }
+  .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;letter-spacing:-.02em;font-size:18px}
+  .logo-mark{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center}
+  .logo-mark svg{width:16px}
+  .nav-links{display:flex;gap:4px}
+  .nav-links a{font-size:14px;font-weight:600;padding:9px 14px;border-radius:999px;color:var(--ink-2);transition:.2s}
+  .nav-links a:hover{background:var(--ink);color:var(--paper)}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:14px;
+    padding:12px 20px;border-radius:999px;background:var(--ink);color:var(--paper);
+    transition:transform .2s, box-shadow .2s;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 0 -2px var(--volt), 0 8px 0 0 var(--ink)}
+  .btn.volt{background:var(--volt);color:var(--ink);border:1.5px solid var(--ink)}
+  .btn.volt:hover{box-shadow:0 6px 0 0 var(--ink)}
+  .btn .arrow{transition:transform .2s}
+  .btn:hover .arrow{transform:translateX(3px)}
+  @media (max-width:860px){.nav-links{display:none}}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:80px 0 60px;display:grid;grid-template-columns:1.25fr .9fr;gap:48px;align-items:center}
+  .tag{
+    display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;
+    text-transform:uppercase;letter-spacing:.08em;padding:7px 12px;border:1px solid var(--ink);
+    border-radius:999px;background:var(--paper);
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:#2bd46b;box-shadow:0 0 0 0 rgba(43,212,107,.6);animation:pulse 1.8s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(43,212,107,0)}100%{box-shadow:0 0 0 0 rgba(43,212,107,0)}}
+  h1{
+    font-family:var(--display);font-weight:800;letter-spacing:-.045em;line-height:.98;
+    font-size:clamp(42px, 6.4vw, 84px);margin:22px 0 22px;
+  }
+  h1{isolation:isolate}
+  h1 .hl{position:relative;display:inline-block;white-space:nowrap}
+  h1 .hl::after{
+    content:"";position:absolute;left:-4px;right:-4px;bottom:6%;height:34%;
+    background:var(--volt);z-index:-1;border-radius:6px;transform:skewX(-8deg);
+  }
+  h1 .outline{color:transparent;-webkit-text-stroke:2px var(--ink)}
+  .lead{font-size:18px;color:var(--ink-2);max-width:540px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .hero-meta{display:flex;gap:36px;margin-top:44px;flex-wrap:wrap}
+  .hero-meta b{display:block;font-family:var(--display);font-size:30px;letter-spacing:-.03em}
+  .hero-meta span{font-size:13px;color:var(--ink-2)}
+
+  /* diagnostic device card */
+  .device{
+    position:relative;background:var(--ink);color:var(--paper);border-radius:34px;padding:26px;
+    box-shadow:14px 14px 0 var(--volt), 14px 14px 0 1.5px var(--ink);
+    transform:rotate(1.5deg);transition:transform .4s;
+  }
+  .device:hover{transform:rotate(0)}
+  .device-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;color:#9a988f;text-transform:uppercase;letter-spacing:.1em}
+  .screen{
+    margin:18px 0;background:#1b1b19;border:1px solid #2a2a27;border-radius:18px;padding:20px;
+    font-family:var(--mono);position:relative;overflow:hidden;
+  }
+  .screen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 2px, transparent 2px 4px);pointer-events:none}
+  .readout{font-size:56px;font-weight:600;color:var(--volt);letter-spacing:-.02em;line-height:1}
+  .readout small{font-size:18px;color:#9a988f;margin-left:6px}
+  .wave{width:100%;height:60px;margin-top:14px}
+  .wave path{fill:none;stroke:var(--volt);stroke-width:2;stroke-dasharray:6 0}
+  .diag-list{list-style:none;display:grid;gap:8px;font-family:var(--mono);font-size:13px}
+  .diag-list li{display:flex;justify-content:space-between;padding:10px 14px;border-radius:12px;background:#1b1b19;border:1px solid #2a2a27}
+  .ok{color:#2bd46b}.warn{color:var(--hot)}
+  .knobs{display:flex;gap:10px;margin-top:16px}
+  .knob{flex:1;height:8px;border-radius:9px;background:#2a2a27;overflow:hidden}
+  .knob i{display:block;height:100%;background:var(--volt);animation:load 3.2s ease-in-out infinite alternate}
+  .knob:nth-child(2) i{animation-delay:.6s;background:var(--hot)}
+  .knob:nth-child(3) i{animation-delay:1.2s;background:#fff}
+  @keyframes load{from{width:15%}to{width:92%}}
+  .sticker{
+    position:absolute;top:-22px;left:-26px;background:var(--hot);color:#fff;font-family:var(--display);
+    font-weight:800;font-size:13px;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;text-align:center;
+    line-height:1.1;transform:rotate(-14deg);border:1.5px solid var(--ink);animation:spin 14s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(346deg)}}
+  @media (max-width:960px){.hero{grid-template-columns:1fr;padding-top:50px}.device{margin:20px 10px 0}}
+
+  /* ---------- MARQUEE ---------- */
+  .marquee{border-block:1.5px solid var(--ink);background:var(--volt);overflow:hidden;padding:16px 0;transform:rotate(-1.2deg);margin:40px -20px}
+  .marquee-track{display:flex;gap:40px;width:max-content;animation:marq 32s linear infinite}
+  .marquee span{font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:-.02em;white-space:nowrap;display:flex;align-items:center;gap:40px}
+  .marquee span::after{content:"✦"}
+  @keyframes marq{to{transform:translateX(-50%)}}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:90px 0}
+  .sec-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:44px;flex-wrap:wrap}
+  .sec-num{font-family:var(--mono);font-size:13px;color:var(--ink-2)}
+  h2{font-family:var(--display);font-weight:800;letter-spacing:-.04em;line-height:1.02;font-size:clamp(32px,4.4vw,56px);margin-top:10px}
+  .sec-head p{max-width:400px;color:var(--ink-2)}
+
+  /* services grid */
+  .services{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .svc{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:24px;
+    min-height:250px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;
+    transition:border-color .25s, transform .25s;cursor:pointer;
+  }
+  .svc::before{content:"";position:absolute;inset:auto -40% -60% auto;width:200px;height:200px;border-radius:50%;background:var(--volt);transform:scale(0);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .svc:hover{border-color:var(--ink);transform:translateY(-4px)}
+  .svc:hover::before{transform:scale(1)}
+  .svc > *{position:relative}
+  .svc-ico{width:52px;height:52px;border-radius:14px;border:1.5px solid var(--ink);display:grid;place-items:center;background:var(--bg)}
+  .svc-ico svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .svc h3{font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:-.02em;margin:18px 0 6px}
+  .svc p{font-size:14px;color:var(--ink-2)}
+  .svc .from{font-family:var(--mono);font-size:13px;margin-top:16px;display:flex;justify-content:space-between;align-items:center}
+  .svc .from b{font-weight:600}
+  .svc.big{grid-column:span 2;background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .svc.big p{color:#b9b7ae}
+  .svc.big .svc-ico{background:var(--volt);border-color:var(--volt)}
+  .svc.big::before{background:#26261f}
+  @media (max-width:960px){.services{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:560px){.services{grid-template-columns:1fr}.svc.big{grid-column:auto}.svc{min-height:0;gap:18px}}
+
+  /* ---------- PRICE TABLE ---------- */
+  .price-shell{background:var(--paper);border:1.5px solid var(--ink);border-radius:30px;overflow:hidden}
+  .toolbar{display:flex;gap:14px;justify-content:space-between;align-items:center;padding:18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{padding:9px 15px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;transition:.2s;background:var(--bg)}
+  .chip:hover{border-color:var(--ink)}
+  .chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .chip .cnt{font-family:var(--mono);font-size:11px;opacity:.6;margin-left:4px}
+  .search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:9px 16px;background:var(--bg);min-width:240px}
+  .search:focus-within{border-color:var(--ink)}
+  .search input{border:none;background:none;outline:none;font:inherit;font-size:14px;width:100%}
+  .search svg{width:16px;stroke:var(--ink-2);fill:none;stroke-width:2}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:760px}
+  thead th{
+    text-align:left;font-family:var(--mono);font-weight:400;font-size:11px;text-transform:uppercase;letter-spacing:.1em;
+    color:var(--ink-2);padding:14px 22px;border-bottom:1px solid var(--line);user-select:none;
+  }
+  thead th.sortable{cursor:pointer}
+  thead th.sortable:hover{color:var(--ink)}
+  thead th .sort-ind{margin-left:4px;opacity:.5}
+  tbody tr{border-bottom:1px dashed var(--line);transition:background .15s}
+  tbody tr:hover{background:#f4f8e2}
+  tbody tr:last-child{border-bottom:none}
+  td{padding:17px 22px;font-size:15px;vertical-align:middle}
+  td.svc-name b{display:block;font-weight:700}
+  td.svc-name small{color:var(--ink-2);font-size:13px}
+  .cat-badge{font-family:var(--mono);font-size:11px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;background:var(--bg)}
+  td.price{font-family:var(--mono);font-weight:600;white-space:nowrap}
+  td.price .to{color:var(--ink-2);font-weight:400}
+  .time{display:inline-flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+  .time i{width:7px;height:7px;border-radius:50%;background:var(--volt-ink)}
+  .time.slow i{background:var(--hot)}
+  .warr{font-family:var(--mono);font-size:13px;white-space:nowrap}
+  .hot-tag{font-family:var(--mono);font-size:10px;background:var(--hot);color:#fff;padding:3px 7px;border-radius:6px;margin-left:8px;vertical-align:middle;text-transform:uppercase;letter-spacing:.06em}
+  .empty{padding:50px;text-align:center;color:var(--ink-2);display:none}
+  .table-foot{display:flex;justify-content:space-between;gap:12px;padding:16px 22px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2);flex-wrap:wrap}
+
+  /* ---------- CALCULATOR ---------- */
+  .calc{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+  .calc-panel{background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:30px}
+  .calc-step{font-family:var(--mono);font-size:12px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;display:block}
+  .dev-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:28px}
+  .dev-pick button{border:1px solid var(--line);border-radius:16px;padding:14px 8px;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--bg);transition:.2s}
+  .dev-pick button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .dev-pick button:hover{border-color:var(--ink)}
+  .dev-pick button.active{background:var(--ink);color:var(--volt);border-color:var(--ink)}
+  .opt-list{display:grid;gap:8px;margin-bottom:28px}
+  .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:.2s;background:var(--bg)}
+  .opt:hover{border-color:var(--ink)}
+  .opt input{display:none}
+  .opt .box{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--ink);display:grid;place-items:center;flex:none;transition:.15s}
+  .opt .lbl{display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px}
+  .opt .p{font-family:var(--mono);font-size:13px;color:var(--ink-2)}
+  .opt.on{border-color:var(--ink);background:#f4f8e2}
+  .opt.on .box{background:var(--ink)}
+  .opt.on .box::after{content:"";width:9px;height:5px;border-left:2px solid var(--volt);border-bottom:2px solid var(--volt);transform:rotate(-45deg) translate(1px,-1px)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:4px;background:var(--bg)}
+  .seg button{padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600}
+  .seg button.active{background:var(--ink);color:var(--paper)}
+  .result{
+    background:var(--volt);border:1.5px solid var(--ink);border-radius:30px;padding:30px;display:flex;flex-direction:column;justify-content:space-between;
+    position:relative;overflow:hidden;
+  }
+  .result::before{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border:1.5px dashed var(--ink);border-radius:50%;opacity:.35;animation:spin 30s linear infinite}
+  .result h3{font-family:var(--display);font-size:20px;letter-spacing:-.02em}
+  .total{font-family:var(--display);font-weight:800;font-size:clamp(34px,4vw,52px);letter-spacing:-.04em;line-height:1;margin:14px 0 4px;word-break:break-word}
+  .total-sub{font-family:var(--mono);font-size:13px}
+  .res-lines{list-style:none;margin:24px 0;display:grid;gap:8px;font-size:14px;min-height:60px}
+  .res-lines li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed rgba(17,17,16,.3);padding-bottom:8px}
+  .res-lines li span:last-child{font-family:var(--mono);white-space:nowrap}
+  .res-note{font-size:12px;opacity:.7;margin-top:14px}
+  @media (max-width:900px){.calc{grid-template-columns:1fr}.dev-pick{grid-template-columns:repeat(2,1fr)}}
+
+  /* ---------- PROCESS ---------- */
+  .process{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1.5px solid var(--ink);border-radius:30px;overflow:hidden;background:var(--paper)}
+  .step{padding:30px 26px;border-right:1px solid var(--line);position:relative;min-height:260px;transition:background .3s}
+  .step:last-child{border-right:none}
+  .step:hover{background:var(--ink);color:var(--paper)}
+  .step:hover p{color:#b9b7ae}
+  .step-n{font-family:var(--display);font-weight:800;font-size:64px;letter-spacing:-.05em;line-height:1;color:transparent;-webkit-text-stroke:1.5px currentColor}
+  .step:hover .step-n{color:var(--volt);-webkit-text-stroke:0}
+  .step h3{font-family:var(--display);font-weight:600;font-size:18px;margin:30px 0 8px;letter-spacing:-.02em}
+  .step p{font-size:14px;color:var(--ink-2)}
+  .step .dur{position:absolute;top:30px;right:24px;font-family:var(--mono);font-size:11px;border:1px solid currentColor;padding:4px 8px;border-radius:999px;opacity:.7}
+  @media (max-width:900px){.process{grid-template-columns:1fr 1fr}.step:nth-child(2){border-right:none}.step:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+  @media (max-width:560px){.process{grid-template-columns:1fr}.step{border-right:none;border-bottom:1px solid var(--line)}}
+
+  /* ---------- PERKS ---------- */
+  .perks{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .perk{padding:28px;border-radius:var(--radius);border:1px solid var(--line);background:var(--paper)}
+  .perk .big-n{font-family:var(--display);font-weight:800;font-size:46px;letter-spacing:-.04em;line-height:1}
+  .perk .big-n em{font-style:normal;color:var(--volt-ink)}
+  .perk h4{font-size:16px;margin:14px 0 6px}
+  .perk p{font-size:14px;color:var(--ink-2)}
+  @media (max-width:860px){.perks{grid-template-columns:1fr}}
+
+  /* ---------- FAQ ---------- */
+  .faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:50px}
+  .faq-item{border-bottom:1px solid var(--ink)}
+  .faq-item:first-child{border-top:1px solid var(--ink)}
+  .faq-q{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;font-weight:700;font-size:17px}
+  .faq-q .pm{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;flex:none;transition:.3s;font-family:var(--mono);font-size:18px}
+  .faq-item.open .pm{background:var(--volt);transform:rotate(45deg)}
+  .faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+  .faq-a > div{overflow:hidden}
+  .faq-a p{padding:0 50px 22px 0;color:var(--ink-2)}
+  .faq-item.open .faq-a{grid-template-rows:1fr}
+  @media (max-width:860px){.faq-grid{grid-template-columns:1fr;gap:20px}}
+
+  /* ---------- CONTACT ---------- */
+  .contact{background:var(--ink);color:var(--paper);border-radius:40px;padding:60px;display:grid;grid-template-columns:1.1fr 1fr;gap:50px;position:relative;overflow:hidden}
+  .contact::before{
+    content:"";position:absolute;inset:0;opacity:.08;pointer-events:none;
+    background-image:linear-gradient(#fff 1px, transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:32px 32px;
+  }
+  .contact h2{color:var(--paper)}
+  .contact h2 span{color:var(--volt)}
+  .contact p.l{color:#b9b7ae;margin-top:18px;max-width:420px}
+  .contact-info{margin-top:34px;display:grid;gap:14px;font-family:var(--mono);font-size:14px}
+  .contact-info div{display:flex;gap:14px;align-items:center}
+  .contact-info i{font-style:normal;color:var(--volt);width:80px;text-transform:uppercase;font-size:11px;letter-spacing:.1em}
+  form{display:grid;gap:12px;position:relative}
+  .field{display:grid;gap:6px}
+  .field label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#9a988f}
+  .field input,.field select,.field textarea{
+    background:#1b1b19;border:1px solid #33332f;color:var(--paper);border-radius:14px;padding:14px 16px;font:inherit;font-size:15px;outline:none;transition:border-color .2s;
+  }
+  .field textarea{resize:vertical;min-height:90px}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--volt)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  form .btn{justify-content:center;padding:16px}
+  @media (max-width:900px){.contact{grid-template-columns:1fr;padding:34px 24px;border-radius:30px}.row2{grid-template-columns:1fr}}
+
+  /* ---------- FOOTER ---------- */
+  footer{padding:60px 0 30px}
+  .foot-big{font-family:var(--display);font-weight:800;letter-spacing:-.06em;font-size:clamp(60px,16vw,220px);line-height:.85;color:transparent;-webkit-text-stroke:1.5px var(--ink);text-align:center;user-select:none}
+  .foot-big span{color:var(--ink);-webkit-text-stroke:0}
+  .foot-row{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:34px;padding-top:24px;border-top:1px solid var(--ink);font-size:14px}
+  .author{display:flex;align-items:center;gap:12px}
+  .author-av{width:42px;height:42px;border-radius:50%;background:var(--volt);border:1.5px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:14px}
+  .author small{display:block;font-family:var(--mono);font-size:11px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.1em}
+  .author b{font-size:15px}
+
+  /* toast */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,140%);background:var(--ink);color:var(--paper);padding:14px 22px;border-radius:999px;font-weight:600;font-size:14px;z-index:100;transition:transform .4s cubic-bezier(.2,.8,.2,1);display:flex;gap:10px;align-items:center;border:1.5px solid var(--volt)}
+  .toast.show{transform:translate(-50%,0)}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav wrap">
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <span class="logo-mark"><svg viewBox="0 0 32 32"><path d="M18 4 8 18h7l-2 10 11-15h-7z" fill="#d4ff3a"/></svg></span>
+      VoltFix
+    </a>
+    <nav class="nav-links">
+      <a href="#xizmatlar">Xizmatlar</a>
+      <a href="#narxlar">Narxlar</a>
+      <a href="#kalkulyator">Kalkulyator</a>
+      <a href="#jarayon">Jarayon</a>
+      <a href="#faq">Savollar</a>
+    </nav>
+    <a href="#aloqa" class="btn">Ariza qoldirish <span class="arrow">→</span></a>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero wrap" style="padding-bottom:30px">
+  <div>
+    <span class="tag"><span class="dot"></span> Ustaxona hozir ochiq · 09:00–21:00</span>
+    <h1>Elektron texnika <span class="hl">ta'miri</span> <span class="outline">aniq</span> narxlarda.</h1>
+    <p class="lead">Smartfon, noutbuk, televizor va maishiy texnikani tez diagnostika qilamiz, shaffof narxlar jadvali asosida ta'mirlaymiz va har bir ishga kafolat beramiz.</p>
+    <div class="hero-cta">
+      <a href="#narxlar" class="btn">Narxlar jadvali <span class="arrow">→</span></a>
+      <a href="#kalkulyator" class="btn volt">Narxni hisoblash</a>
+    </div>
+    <div class="hero-meta">
+      <div><b data-count="12400">0</b><span>ta'mirlangan qurilma</span></div>
+      <div><b data-count="30" data-suffix=" daq">0</b><span>bepul diagnostika</span></div>
+      <div><b data-count="180" data-suffix=" kun">0</b><span>gacha kafolat</span></div>
+    </div>
+  </div>
+
+  <div class="device" aria-hidden="true">
+    <div class="sticker">BEPUL<br/>diagnostika</div>
+    <div class="device-top"><span>VF-DIAG · v2.6</span><span>● REC</span></div>
+    <div class="screen">
+      <div class="mono" style="font-size:11px;color:#9a988f;margin-bottom:8px">KUCHLANISH / BATAREYA</div>
+      <div class="readout"><span id="volt">3.87</span><small>V</small></div>
+      <svg class="wave" viewBox="0 0 300 60" preserveAspectRatio="none"><path id="wave" d=""/></svg>
+    </div>
+    <ul class="diag-list">
+      <li><span>Ekran moduli</span><span class="warn">✕ shikast</span></li>
+      <li><span>Zaryad porti</span><span class="ok">✓ ishlaydi</span></li>
+      <li><span>Ona plata</span><span class="ok">✓ ishlaydi</span></li>
+      <li><span>Batareya sig'imi</span><span class="warn">71%</span></li>
+    </ul>
+    <div class="knobs"><div class="knob"><i></i></div><div class="knob"><i></i></div><div class="knob"><i></i></div></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marq"></div>
+</div>
+
+<!-- SERVICES -->
+<section id="xizmatlar" class="wrap">
+  <div class="sec-head reveal">
+    <div>
+      <span class="sec-num">01 / Xizmatlar</span>
+      <h2>Nima ta'mirlaymiz?</h2>
+    </div>
+    <p>Kichik vintdan tortib ona plata darajasidagi kavsharlashgacha — barcha ishlar sertifikatlangan ustalar tomonidan bajariladi.</p>
+  </div>
+  <div class="services" id="services"></div>
+</section>
+
+<!-- PRICES -->
+<section id="narxlar" class="wrap">
+  <div class="sec-head reveal">
+    <div>
+      <span class="sec-num">02 / Narxlar jadvali</span>
+      <h2>Xizmatlar va narxlar</h2>
+    </div>
+    <p>Narxlar ehtiyot qism bilan birga ko'rsatilgan. Aniq summa bepul diagnostikadan so'ng kelishiladi — yashirin to'lovlarsiz.</p>
+  </div>
+
+  <div class="price-shell reveal">
+    <div class="toolbar">
+      <div class="chips" id="chips"></div>
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Xizmatni qidiring…" aria-label="Xizmatni qidirish" />
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="name">Xizmat <span class="sort-ind"></span></th>
+            <th>Toifa</th>
+            <th class="sortable" data-sort="min">Narx (so'm) <span class="sort-ind"></span></th>
+            <th class="sortable" data-sort="hours">Muddat <span class="sort-ind"></span></th>
+            <th>Kafolat</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty">Hech narsa topilmadi. Boshqa so'z bilan qidirib ko'ring 🔌</div>
+    </div>
+    <div class="table-foot">
+      <span id="count"></span>
+      <span>* Narxlar 2026-yil dekabr holatiga ko'ra. QQS kiritilgan.</span>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="kalkulyator" class="wrap">
+  <div class="sec-head reveal">
+    <div>
+      <span class="sec-num">03 / Kalkulyator</span>
+      <h2>Narxni oldindan bilib oling</h2>
+    </div>
+    <p>Qurilma va nosozlikni tanlang — taxminiy narx va muddat darhol hisoblanadi.</p>
+  </div>
+
+  <div class="calc reveal">
+    <div class="calc-panel">
+      <span class="calc-step">1 — Qurilma turi</span>
+      <div class="dev-pick" id="devPick"></div>
+      <span class="calc-step">2 — Nosozliklar</span>
+      <div class="opt-list" id="optList"></div>
+      <span class="calc-step">3 — Tezlik</span>
+      <div class="seg" id="speed">
+        <button class="active" data-k="1">Oddiy</button>
+        <button data-k="1.3">Tezkor (+30%)</button>
+        <button data-k="1.6">Shu kuni (+60%)</button>
+      </div>
+    </div>
+    <div class="result">
+      <div style="position:relative">
+        <h3>Taxminiy narx</h3>
+        <div class="total" id="total">0 so'm</div>
+        <div class="total-sub" id="totalSub">Nosozlikni tanlang</div>
+        <ul class="res-lines" id="resLines"></ul>
+      </div>
+      <div style="position:relative">
+        <a href="#aloqa" class="btn" id="calcBtn">Shu narxda yozilish <span class="arrow">→</span></a>
+        <p class="res-note">Yakuniy narx diagnostikadan so'ng tasdiqlanadi. Rozilik bo'lmasa — diagnostika bepul.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="jarayon" class="wrap">
+  <div class="sec-head reveal">
+    <div>
+      <span class="sec-num">04 / Jarayon</span>
+      <h2>Ta'mir qanday kechadi</h2>
+    </div>
+    <p>To'rt oddiy qadam. Har bir bosqich haqida SMS orqali xabar beramiz.</p>
+  </div>
+  <div class="process reveal">
+    <div class="step"><span class="dur">5 daq</span><div class="step-n">01</div><h3>Qabul</h3><p>Qurilmani olib keling yoki kuryer chaqiring — Toshkent bo'ylab bepul.</p></div>
+    <div class="step"><span class="dur">30 daq</span><div class="step-n">02</div><h3>Diagnostika</h3><p>Uskunalar yordamida nosozlik aniqlanadi va aniq narx aytiladi.</p></div>
+    <div class="step"><span class="dur">1–48 soat</span><div class="step-n">03</div><h3>Ta'mir</h3><p>Original yoki yuqori sifatli ehtiyot qismlar bilan ta'mirlanadi.</p></div>
+    <div class="step"><span class="dur">∞</span><div class="step-n">04</div><h3>Kafolat</h3><p>Sinovdan o'tkazilib topshiriladi, yozma kafolat taloni beriladi.</p></div>
+  </div>
+</section>
+
+<!-- PERKS -->
+<section class="wrap" style="padding-top:0">
+  <div class="perks">
+    <div class="perk reveal"><div class="big-n">0<em> so'm</em></div><h4>Bepul diagnostika</h4><p>Ta'mirdan voz kechsangiz ham diagnostika uchun pul olmaymiz.</p></div>
+    <div class="perk reveal"><div class="big-n">180<em> kun</em></div><h4>Uzoq kafolat</h4><p>Almashtirilgan ehtiyot qismlarga 6 oygacha rasmiy kafolat.</p></div>
+    <div class="perk reveal"><div class="big-n">98<em>%</em></div><h4>Mamnun mijozlar</h4><p>12 000 dan ortiq mijoz bizni do'stlariga tavsiya qilgan.</p></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="wrap">
+  <div class="faq-grid">
+    <div class="reveal">
+      <span class="sec-num">05 / Savollar</span>
+      <h2>Ko'p beriladigan savollar</h2>
+      <p style="color:var(--ink-2);margin-top:16px;max-width:340px">Javob topa olmadingizmi? Bizga yozing — 10 daqiqa ichida javob beramiz.</p>
+    </div>
+    <div class="reveal" id="faqList"></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="aloqa" class="wrap">
+  <div class="contact reveal">
+    <div style="position:relative">
+      <span class="sec-num" style="color:#9a988f">06 / Aloqa</span>
+      <h2>Qurilmangiz <span>qayta ishlashga</span> tayyormi?</h2>
+      <p class="l">Ariza qoldiring — usta 15 daqiqa ichida qo'ng'iroq qiladi va qulay vaqtni kelishib oladi.</p>
+      <div class="contact-info">
+        <div><i>Telefon</i><span>+998 90 000 00 00</span></div>
+        <div><i>Manzil</i><span>Toshkent sh., Chilonzor tumani</span></div>
+        <div><i>Ish vaqti</i><span>Har kuni · 09:00–21:00</span></div>
+      </div>
+    </div>
+    <form id="form">
+      <div class="row2">
+        <div class="field"><label for="fn">Ismingiz</label><input id="fn" required placeholder="Ism" /></div>
+        <div class="field"><label for="fp">Telefon</label><input id="fp" required type="tel" placeholder="+998 __ ___ __ __" /></div>
+      </div>
+      <div class="field"><label for="fd">Qurilma</label>
+        <select id="fd"><option>Smartfon</option><option>Noutbuk</option><option>Televizor</option><option>Planshet</option><option>Maishiy texnika</option><option>Boshqa</option></select>
+      </div>
+      <div class="field"><label for="fm">Muammo tavsifi</label><textarea id="fm" placeholder="Masalan: ekran yorilgan, sensor ishlamayapti"></textarea></div>
+      <button class="btn volt" type="submit">Arizani yuborish <span class="arrow">→</span></button>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <div class="foot-big">Volt<span>Fix</span></div>
+  <div class="foot-row">
+    <div class="author">
+      <div class="author-av">RA</div>
+      <div><small>Muallif</small><b>Rasulov Akbar</b></div>
+    </div>
+    <span>Elektron texnika ta'miri: xizmatlar va narxlar jadvali</span>
+    <span class="mono" style="font-size:13px">© <span id="yr">2026</span> · Barcha huquqlar himoyalangan</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"><span style="color:var(--volt)">⚡</span><span id="toastTxt"></span></div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const ICONS = {
+  phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+  laptop:'<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20"/>',
+  tv:'<rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8M12 18v3"/>',
+  tablet:'<rect x="4" y="2" width="16" height="20" rx="2.5"/><circle cx="12" cy="18" r=".6"/>',
+  home:'<rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><path d="M8 6h2"/>',
+  pc:'<rect x="3" y="3" width="13" height="11" rx="1.5"/><path d="M7 18h5M9.5 14v4"/><rect x="18" y="5" width="3.5" height="14" rx="1"/>',
+  game:'<path d="M6 9h12a4 4 0 0 1 4 4v1a3 3 0 0 1-5.4 1.8L15 14H9l-1.6 1.8A3 3 0 0 1 2 14v-1a4 4 0 0 1 4-4z"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="12" r=".6"/><circle cx="18" cy="13.5" r=".6"/>',
+  audio:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/>',
+};
+
+const CATS = [
+  {id:'phone',  name:'Smartfonlar',    icon:'phone',  desc:'Ekran, batareya, kamera, zaryad porti va suvdan keyingi tiklash.', big:true},
+  {id:'laptop', name:'Noutbuklar',     icon:'laptop', desc:'Klaviatura, matritsa, sovutish va ona plata ta\'miri.'},
+  {id:'tv',     name:'Televizorlar',   icon:'tv',     desc:'Podsvetka, quvvat bloki, T-con plata.'},
+  {id:'tablet', name:'Planshetlar',    icon:'tablet', desc:'Sensor oyna, batareya, dasturiy tiklash.'},
+  {id:'pc',     name:'Kompyuterlar',   icon:'pc',     desc:'Yig\'ish, apgreyd, tozalash, OS o\'rnatish.'},
+  {id:'home',   name:'Maishiy texnika',icon:'home',   desc:'Kir yuvish mashinasi, mikroto\'lqinli pech, changyutgich.', big:true},
+  {id:'game',   name:'O\'yin konsollari', icon:'game', desc:'HDMI port, joystik drift, qizib ketish.'},
+  {id:'audio',  name:'Audio texnika',  icon:'audio',  desc:'Quloqchin, kolonka, kuchaytirgich.'},
+];
+
+// [category, name, note, min, max, hours, warrantyDays, popular]
+const PRICES = [
+  ['phone','Ekran (displey) almashtirish','OLED / LCD, original va analog',350000,1800000,2,180,1],
+  ['phone','Batareya almashtirish','Sig\'imi 80% dan past bo\'lsa',180000,450000,1,180,1],
+  ['phone','Zaryad porti almashtirish','Type-C / Lightning',120000,280000,1.5,90],
+  ['phone','Orqa qopqoq (shisha) almashtirish','Lazer bilan ajratish',200000,650000,3,90],
+  ['phone','Kamera moduli ta\'miri','Asosiy yoki old kamera',250000,900000,2,90],
+  ['phone','Suvdan keyin tiklash','Ultratovush vannasi + diagnostika',150000,600000,24,30],
+  ['phone','Dasturiy ta\'minot / proshivka','Yangilash, tiklash',80000,200000,1,30],
+  ['laptop','Matritsa (ekran) almashtirish','13–17 dyuym',600000,2200000,3,180,1],
+  ['laptop','Klaviatura almashtirish','Yoritilgan / oddiy',250000,700000,2,90],
+  ['laptop','Tozalash va termopasta','Sovutish tizimini profilaktika',150000,250000,2,60,1],
+  ['laptop','SSD o\'rnatish + OS ko\'chirish','Ma\'lumot saqlangan holda',120000,200000,2,30],
+  ['laptop','Ona plata ta\'miri (BGA)','Kavsharlash, chip almashtirish',500000,2500000,48,90],
+  ['laptop','Ilmoq (petlya) ta\'miri','Korpus mustahkamlash',200000,550000,6,90],
+  ['tv','LED podsvetka almashtirish','32–75 dyuym',350000,1400000,24,180,1],
+  ['tv','Quvvat bloki ta\'miri','Yoqilmaydi / o\'chib qoladi',250000,800000,24,90],
+  ['tv','T-con / main plata','Tasvir buzilishi, chiziqlar',300000,1200000,48,90],
+  ['tv','Smart TV dasturiy tiklash','Proshivka, ilovalar',100000,250000,2,30],
+  ['tablet','Sensor oyna almashtirish','iPad, Samsung Tab va b.',300000,1300000,3,90],
+  ['tablet','Batareya almashtirish','Shishib ketgan batareya',250000,600000,2,180],
+  ['pc','Kompyuter yig\'ish va sozlash','Komponentlar tekshiruvi bilan',200000,400000,4,30],
+  ['pc','Viruslarni tozalash + OS','Windows / Linux o\'rnatish',100000,200000,2,30,1],
+  ['pc','Quvvat bloki (BP) almashtirish','Ehtiyot qism alohida',80000,150000,1,90],
+  ['home','Kir yuvish mashinasi ta\'miri','Nasos, podshipnik, modul',250000,1500000,24,180,1],
+  ['home','Mikroto\'lqinli pech ta\'miri','Magnetron, saqlagich',150000,600000,6,90],
+  ['home','Changyutgich ta\'miri','Dvigatel, kabel',120000,450000,6,90],
+  ['home','Konditsioner diagnostikasi','Freon to\'ldirish alohida',150000,700000,4,90],
+  ['game','HDMI port almashtirish','PS5 / PS4 / Xbox',300000,550000,3,90,1],
+  ['game','Joystik drift ta\'miri','Stik moduli almashtirish',120000,250000,1,60],
+  ['game','Tozalash va termopasta','Shovqin va qizishni kamaytirish',200000,350000,3,60],
+  ['audio','Quloqchin ta\'miri','Kabel, dinamik, batareya',90000,350000,3,60],
+  ['audio','Kolonka / kuchaytirgich','Dinamik va plata ta\'miri',150000,900000,24,90],
+];
+
+const CALC = {
+  phone:[['Singan ekran',600000],['Batareya',280000],['Zaryad porti',180000],['Kamera',450000],['Suvdan tiklash',350000]],
+  laptop:[['Matritsa',1100000],['Klaviatura',420000],['Tozalash + termopasta',200000],['SSD apgreyd',160000],['Ona plata',1300000]],
+  tv:[['Podsvetka',750000],['Quvvat bloki',450000],['Main plata',700000],['Dasturiy tiklash',160000]],
+  home:[['Nasos / podshipnik',650000],['Elektron modul',900000],['Isitish elementi (TEN)',380000],['Mikroto\'lqinli pech',320000]],
+};
+
+/* ---------------- HELPERS ---------------- */
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/ /g,' ');
+const svg = (k, extra='') => `<svg viewBox="0 0 24 24" ${extra}>${ICONS[k]}</svg>`;
+const fmtTime = h => h < 1 ? `${h*60} daq` : h < 24 ? `${h} soat` : `${h/24} kun`;
+const fmtWarr = d => d >= 30 ? `${d/30} oy` : `${d} kun`;
+
+/* ---------------- MARQUEE ---------------- */
+const words = ['Smartfon','Noutbuk','Televizor','Planshet','Kompyuter','PlayStation','Kir yuvish mashinasi','Quloqchin','Mikroto\'lqinli pech','Kolonka'];
+$('#marq').innerHTML = [...words, ...words].map(w=>`<span>${w}</span>`).join('');
+
+/* ---------------- SERVICES ---------------- */
+$('#services').innerHTML = CATS.map(c=>{
+  const items = PRICES.filter(p=>p[0]===c.id);
+  const min = Math.min(...items.map(p=>p[3]));
+  return `<article class="svc reveal ${c.big?'big':''}" data-cat="${c.id}">
+    <div class="svc-ico">${svg(c.icon)}</div>
+    <div>
+      <h3>${c.name}</h3>
+      <p>${c.desc}</p>
+      <div class="from"><span>${items.length} xizmat</span><b>${fmt(min)} so'mdan →</b></div>
+    </div>
+  </article>`;
+}).join('') + `<a href="#aloqa" class="svc big reveal" style="background:var(--volt);color:var(--ink)">
+    <div class="svc-ico" style="background:var(--ink);border-color:var(--ink)"><svg viewBox="0 0 24 24" style="stroke:var(--volt)"><path d="M12 5v14M5 12h14"/></svg></div>
+    <div><h3>Ro'yxatda yo'qmi?</h3><p style="color:var(--ink)">Deyarli har qanday elektron qurilmani ko'rib chiqamiz. Muammoni yozing — narxni aytamiz.</p>
+    <div class="from"><span>Individual baholash</span><b>Ariza qoldirish →</b></div></div></a>`;
+document.querySelectorAll('.svc[data-cat]').forEach(el=>el.addEventListener('click',()=>{
+  setCat(el.dataset.cat); $('#narxlar').scrollIntoView({behavior:'smooth'});
+}));
+
+/* ---------------- PRICE TABLE ---------------- */
+let state = {cat:'all', q:'', sort:null, dir:1};
+const catName = id => CATS.find(c=>c.id===id)?.name || '';
+
+function renderChips(){
+  const all = [{id:'all',name:'Barchasi'}, ...CATS];
+  $('#chips').innerHTML = all.map(c=>{
+    const n = c.id==='all'?PRICES.length:PRICES.filter(p=>p[0]===c.id).length;
+    return `<button class="chip ${state.cat===c.id?'active':''}" data-c="${c.id}">${c.name}<span class="cnt">${n}</span></button>`;
+  }).join('');
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>setCat(b.dataset.c));
+}
+function setCat(c){ state.cat=c; renderChips(); renderTable(); }
+
+function renderTable(){
+  const q = state.q.trim().toLowerCase();
+  let rows = PRICES.filter(p => (state.cat==='all'||p[0]===state.cat) &&
+    (!q || (p[1]+' '+p[2]+' '+catName(p[0])).toLowerCase().includes(q)));
+  if(state.sort){
+    const key = {name:1,min:3,hours:5}[state.sort];
+    rows = [...rows].sort((a,b)=> (typeof a[key]==='string' ? a[key].localeCompare(b[key]) : a[key]-b[key]) * state.dir);
+  }
+  $('#tbody').innerHTML = rows.map(p=>`
+    <tr>
+      <td class="svc-name"><b>${p[1]}${p[7]?'<span class="hot-tag">Ommabop</span>':''}</b><small>${p[2]}</small></td>
+      <td><span class="cat-badge">${catName(p[0])}</span></td>
+      <td class="price">${fmt(p[3])} <span class="to">— ${fmt(p[4])}</span></td>
+      <td><span class="time ${p[5]>=24?'slow':''}"><i></i>${fmtTime(p[5])}</span></td>
+      <td class="warr">${fmtWarr(p[6])}</td>
+    </tr>`).join('');
+  $('#empty').style.display = rows.length ? 'none':'block';
+  $('#count').textContent = `Ko'rsatilmoqda: ${rows.length} / ${PRICES.length} xizmat`;
+  document.querySelectorAll('th.sortable').forEach(th=>{
+    th.querySelector('.sort-ind').textContent = th.dataset.sort===state.sort ? (state.dir>0?'↑':'↓') : '↕';
+  });
+}
+document.querySelectorAll('th.sortable').forEach(th=>th.onclick=()=>{
+  if(state.sort===th.dataset.sort) state.dir*=-1; else {state.sort=th.dataset.sort; state.dir=1;}
+  renderTable();
+});
+$('#q').addEventListener('input', e=>{state.q=e.target.value; renderTable();});
+renderChips(); renderTable();
+
+/* ---------------- CALCULATOR ---------------- */
+let calc = {dev:'phone', sel:new Set([0]), k:1};
+const devLabels = {phone:'Smartfon', laptop:'Noutbuk', tv:'Televizor', home:'Maishiy'};
+$('#devPick').innerHTML = Object.keys(CALC).map(k=>`<button data-d="${k}" class="${k===calc.dev?'active':''}">${svg(k)}${devLabels[k]}</button>`).join('');
+document.querySelectorAll('#devPick button').forEach(b=>b.onclick=()=>{
+  calc.dev=b.dataset.d; calc.sel=new Set();
+  document.querySelectorAll('#devPick button').forEach(x=>x.classList.toggle('active',x===b));
+  renderOpts(); renderCalc();
+});
+function renderOpts(){
+  $('#optList').innerHTML = CALC[calc.dev].map(([n,p],i)=>`
+    <label class="opt ${calc.sel.has(i)?'on':''}" data-i="${i}">
+      <span class="lbl"><span class="box"></span>${n}</span><span class="p">~${fmt(p)}</span>
+    </label>`).join('');
+  document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
+    const i=+o.dataset.i; calc.sel.has(i)?calc.sel.delete(i):calc.sel.add(i);
+    o.classList.toggle('on'); renderCalc();
+  });
+}
+document.querySelectorAll('#speed button').forEach(b=>b.onclick=()=>{
+  calc.k=+b.dataset.k;
+  document.querySelectorAll('#speed button').forEach(x=>x.classList.toggle('active',x===b));
+  renderCalc();
+});
+let shown = 0;
+function animateTo(target){
+  const start=shown, t0=performance.now(), d=500;
+  (function step(t){
+    const p=Math.min(1,(t-t0)/d), e=1-Math.pow(1-p,3);
+    shown = start+(target-start)*e;
+    $('#total').textContent = fmt(shown)+" so'm";
+    if(p<1) requestAnimationFrame(step);
+  })(t0);
+}
+function renderCalc(){
+  const items=[...calc.sel].sort().map(i=>CALC[calc.dev][i]);
+  let sum=items.reduce((a,[,p])=>a+p,0);
+  const disc = items.length>=2 ? .1 : 0;
+  const total = sum*(1-disc)*calc.k;
+  animateTo(total);
+  const lines = items.map(([n,p])=>`<li><span>${n}</span><span>${fmt(p)}</span></li>`);
+  if(disc) lines.push(`<li><span>Kompleks chegirma −10%</span><span>−${fmt(sum*disc)}</span></li>`);
+  if(calc.k>1) lines.push(`<li><span>Tezkorlik ustamasi</span><span>×${calc.k}</span></li>`);
+  $('#resLines').innerHTML = lines.join('') || '<li style="border:none;opacity:.6"><span>Hali hech narsa tanlanmadi</span><span></span></li>';
+  const days = calc.k>=1.6 ? 'Bugunoq tayyor' : calc.k>1 ? 'Muddat: 1 kun' : `Muddat: ${Math.max(1,items.length)}–${items.length+2} kun`;
+  $('#totalSub').textContent = items.length ? `${days} · ${devLabels[calc.dev]}` : 'Nosozlikni tanlang';
+}
+renderOpts(); renderCalc();
+$('#calcBtn').addEventListener('click',()=>{
+  const map={phone:'Smartfon',laptop:'Noutbuk',tv:'Televizor',home:'Maishiy texnika'};
+  $('#fd').value=map[calc.dev];
+  $('#fm').value=[...calc.sel].map(i=>CALC[calc.dev][i][0]).join(', ');
+});
+
+/* ---------------- FAQ ---------------- */
+const FAQ = [
+  ['Diagnostika haqiqatan ham bepulmi?','Ha. Ta\'mirdan voz kechsangiz ham diagnostika uchun hech qanday to\'lov olinmaydi. Odatda 15–30 daqiqa vaqt oladi.'],
+  ['Qanday ehtiyot qismlardan foydalanasiz?','Mijoz tanlovi bo\'yicha: original (OEM) yoki yuqori sifatli analog. Narxlar jadvalidagi diapazon aynan shu farqni aks ettiradi.'],
+  ['Ma\'lumotlarim saqlanib qoladimi?','Aksariyat ta\'mirlarda ma\'lumotlar saqlanadi. Xavf bo\'lsa, oldindan ogohlantiramiz va bepul zaxira nusxa olib beramiz.'],
+  ['Kafolat nimani qamrab oladi?','Almashtirilgan ehtiyot qism va bajarilgan ishni. Mexanik shikast va suv tegishi kafolatga kirmaydi.'],
+  ['To\'lovni qanday amalga oshirsam bo\'ladi?','Naqd, Uzcard, Humo, Visa kartalari hamda Click va Payme orqali. To\'lov faqat ish topshirilganda olinadi.'],
+];
+$('#faqList').innerHTML = FAQ.map(([q,a],i)=>`
+  <div class="faq-item ${i===0?'open':''}">
+    <button class="faq-q" aria-expanded="${i===0}">${q}<span class="pm">+</span></button>
+    <div class="faq-a"><div><p>${a}</p></div></div>
+  </div>`).join('');
+document.querySelectorAll('.faq-q').forEach(b=>b.onclick=()=>{
+  const it=b.parentElement, open=!it.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(x=>{x.classList.remove('open');x.querySelector('.faq-q').setAttribute('aria-expanded','false')});
+  if(open){it.classList.add('open');b.setAttribute('aria-expanded','true')}
+});
+
+/* ---------------- FORM / TOAST ---------------- */
+function toast(t){ $('#toastTxt').textContent=t; $('#toast').classList.add('show'); setTimeout(()=>$('#toast').classList.remove('show'),3200); }
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();
+  toast(`Rahmat, ${$('#fn').value.trim()}! Usta tez orada bog'lanadi.`);
+  e.target.reset();
+});
+
+/* ---------------- HERO: oscilloscope + volt ---------------- */
+let ph=0;
+function wave(){
+  ph+=0.06; let d='M0 30';
+  for(let x=0;x<=300;x+=4){
+    const y=30+Math.sin(x/18+ph)*14*Math.sin(x/90+ph*.3)+Math.sin(x/5+ph*2)*2;
+    d+=` L${x} ${y.toFixed(1)}`;
+  }
+  $('#wave').setAttribute('d',d);
+  requestAnimationFrame(wave);
+}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches) wave(); else { ph=1; $('#wave').setAttribute('d','M0 30 L300 30'); }
+setInterval(()=>{$('#volt').textContent=(3.8+Math.random()*.15).toFixed(2)},900);
+
+/* ---------------- COUNTERS + REVEAL ---------------- */
+const io = new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting) return;
+  e.target.classList.add('in'); io.unobserve(e.target);
+}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+document.querySelectorAll('[data-count]').forEach(el=>{
+  const target=+el.dataset.count, suf=el.dataset.suffix||'', t0=performance.now();
+  (function s(t){
+    const p=Math.min(1,(t-t0)/1600), e=1-Math.pow(1-p,4);
+    el.textContent=fmt(target*e)+(target>1000&&p===1?'+':'')+suf;
+    if(p<1) requestAnimationFrame(s);
+  })(t0);
+});
+$('#yr').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
