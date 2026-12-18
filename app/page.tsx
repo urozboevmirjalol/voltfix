@@ -6,7 +6,7 @@ import Calculator from "@/components/Calculator";
 import Faq from "@/components/Faq";
 import ContactForm from "@/components/ContactForm";
 import MasterCard from "@/components/MasterCard";
-import { MASTERS } from "@/lib/data";
+import { MAIN_ADDRESS, MASTERS } from "@/lib/data";
 
 const MARQ = ["Smartfon", "Noutbuk", "Televizor", "Planshet", "Kompyuter", "PlayStation", "Kir yuvish mashinasi", "Quloqchin", "Mikroto'lqinli pech", "Kolonka"];
 
@@ -45,7 +45,7 @@ export default function Home() {
       </section>
 
       <section id="ustalar" className="wrap">
-        <SecHead num="04 / Ustalar" title="Qurilmangiz kimning qo'lida?" text="Har bir usta o'z yo'nalishi bo'yicha mutaxassis. Profilini ko'ring, sharhlarni o'qing va ustani o'zingiz tanlang." />
+        <SecHead num="04 / Ustalar" title="Qurilmangiz kimning qo'lida?" text="Samarqand viloyatining 4 ta hududida ishlaymiz. Har bir usta o'z yo'nalishi bo'yicha mutaxassis — profilini ko'ring va o'zingizga yaqinini tanlang." />
         <div className="masters">{topMasters.map((m) => <MasterCard key={m.slug} m={m} />)}</div>
         <div style={{ textAlign: "center", marginTop: 30 }} className="reveal">
           <Link href="/ustalar" className="btn">Barcha {MASTERS.length} ta usta <span className="arrow">→</span></Link>
@@ -55,7 +55,7 @@ export default function Home() {
       <section id="jarayon" className="wrap">
         <SecHead num="05 / Jarayon" title="Ta'mir qanday kechadi" text="To'rt oddiy qadam. Har bir bosqich haqida SMS orqali xabar beramiz." />
         <div className="process reveal">
-          <div className="step"><span className="dur">5 daq</span><div className="step-n">01</div><h3>Qabul</h3><p>Ariza qoldiring yoki qurilmani olib keling — Toshkent bo&apos;ylab kuryer bepul.</p></div>
+          <div className="step"><span className="dur">5 daq</span><div className="step-n">01</div><h3>Qabul</h3><p>Ariza qoldiring yoki qurilmani olib keling — Samarqand shahri bo&apos;ylab kuryer bepul.</p></div>
           <div className="step"><span className="dur">30 daq</span><div className="step-n">02</div><h3>Diagnostika</h3><p>Uskunalar yordamida nosozlik aniqlanadi va aniq narx aytiladi.</p></div>
           <div className="step"><span className="dur">1–48 soat</span><div className="step-n">03</div><h3>Ta&apos;mir</h3><p>Original yoki yuqori sifatli ehtiyot qismlar bilan ta&apos;mirlanadi.</p></div>
           <div className="step"><span className="dur">∞</span><div className="step-n">04</div><h3>Kafolat</h3><p>Sinovdan o&apos;tkazilib topshiriladi, yozma kafolat taloni beriladi.</p></div>
@@ -89,7 +89,8 @@ export default function Home() {
             <p className="l">Ariza qoldiring — u bir zumda ustaxonamiz Telegram kanaliga tushadi va usta 15 daqiqa ichida qo&apos;ng&apos;iroq qiladi.</p>
             <div className="contact-info">
               <div><i>Telefon</i><span>+998 90 000 00 00</span></div>
-              <div><i>Manzil</i><span>Toshkent sh., Chilonzor tumani</span></div>
+              <div><i>Manzil</i><span>{MAIN_ADDRESS}</span></div>
+              <div><i>Filiallar</i><span>Kattaqo&apos;rg&apos;on · Urgut · Pastdarg&apos;om</span></div>
               <div><i>Ish vaqti</i><span>Har kuni · 09:00–21:00</span></div>
             </div>
           </div>

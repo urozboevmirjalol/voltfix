@@ -18,7 +18,7 @@ export default function MastersPage() {
         <h1 style={{ marginBottom: 14 }}>Bizning <span className="hl">ustalar</span></h1>
         <p className="lead">
           {MASTERS.length} nafar mutaxassis, jami {total.toLocaleString("ru-RU").replace(/\u00a0/g, " ")}+ ta&apos;mir va o&apos;rtacha
-          ★ {avg.toFixed(1)} reyting. Yo&apos;nalishni tanlang va o&apos;zingizga mos ustani toping.
+          ★ {avg.toFixed(1)} reyting. Samarqand viloyati bo&apos;ylab 4 ta hudud — o&apos;zingizga yaqin filial va mos ustani tanlang.
         </p>
       </div>
       <MastersGrid />

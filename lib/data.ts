@@ -88,15 +88,22 @@ export const FAQ: [string, string][] = [
 
 /* ---------------- USTALAR (namuna / to'qima profillar) ---------------- */
 export type Review = { author: string; device: string; rating: number; text: string; date: string };
+export type Region = "Samarqand sh." | "Kattaqo'rg'on" | "Urgut" | "Pastdarg'om";
+export const REGIONS: Region[] = ["Samarqand sh.", "Kattaqo'rg'on", "Urgut", "Pastdarg'om"];
+
+export const MAIN_ADDRESS = "Samarqand sh., Mirzo Ulug'bek ko'chasi, 42";
+
 export type Master = {
   slug: string; name: string; role: string; cats: CatId[]; years: number; rating: number; jobs: number;
   color: string; status: "online" | "busy" | "off"; bio: string; skills: string[]; certs: string[];
   schedule: string; quote: string; reviews: Review[];
+  /** Hudud (filtr uchun), to'liq manzil va mo'ljal */
+  region: Region; address: string; landmark: string;
 };
 
 export const MASTERS: Master[] = [
   {
-    slug: "jasur-karimov", name: "Jasur Karimov", role: "Bosh usta · Smartfonlar", cats: ["phone", "tablet"],
+    slug: "jasur-karimov", region: "Samarqand sh.", address: "Samarqand sh., Mirzo Ulug'bek ko'chasi, 42 (bosh filial)", landmark: "Registon maydonidan 5 daqiqa", name: "Jasur Karimov", role: "Bosh usta · Smartfonlar", cats: ["phone", "tablet"],
     years: 11, rating: 4.9, jobs: 3480, color: "#d4ff3a", status: "online",
     bio: "Ustaxona asoschilaridan biri. Smartfon va planshetlarning ekran, korpus va mikrosxema darajasidagi ta'mirida 11 yillik tajriba. Murakkab holatlarni yoqtiradi — boshqalar \"tuzalmaydi\" degan qurilmalar ko'pincha unga keladi.",
     skills: ["OLED ekran almashtirish", "Mikrokavsharlash", "Face ID / Touch ID tiklash", "Suvdan keyingi tiklash"],
@@ -109,7 +116,7 @@ export const MASTERS: Master[] = [
     ],
   },
   {
-    slug: "dilshod-rahimov", name: "Dilshod Rahimov", role: "Noutbuk va PK mutaxassisi", cats: ["laptop", "pc"],
+    slug: "dilshod-rahimov", region: "Samarqand sh.", address: "Samarqand sh., Dagbitskaya ko'chasi, 18", landmark: "Universitet xiyoboni yaqinida", name: "Dilshod Rahimov", role: "Noutbuk va PK mutaxassisi", cats: ["laptop", "pc"],
     years: 8, rating: 4.8, jobs: 2150, color: "#ff5a1f", status: "busy",
     bio: "Noutbuk ona platalari, BGA-kavsharlash va sovutish tizimlari bo'yicha mutaxassis. Gaming noutbuklarni tozalash va apgreydni sevib bajaradi.",
     skills: ["BGA reboll", "Matritsa almashtirish", "Sovutish tizimi", "SSD / RAM apgreyd"],
@@ -121,7 +128,7 @@ export const MASTERS: Master[] = [
     ],
   },
   {
-    slug: "malika-ergasheva", name: "Malika Ergasheva", role: "Diagnostika va dasturiy ta'minot", cats: ["phone", "pc", "tablet"],
+    slug: "malika-ergasheva", region: "Kattaqo'rg'on", address: "Kattaqo'rg'on sh., Amir Temur ko'chasi, 7", landmark: "Markaziy dehqon bozori ro'parasida", name: "Malika Ergasheva", role: "Diagnostika va dasturiy ta'minot", cats: ["phone", "pc", "tablet"],
     years: 6, rating: 5.0, jobs: 1720, color: "#8b7bff", status: "online",
     bio: "Qurilmani ochmasdan turib muammoning yarmini topadi. Proshivka, ma'lumotlarni tiklash, viruslardan tozalash va OS o'rnatish bo'yicha mas'ul.",
     skills: ["Ma'lumotlarni tiklash", "Proshivka / flash", "Viruslardan tozalash", "Windows / macOS / Linux"],
@@ -133,7 +140,7 @@ export const MASTERS: Master[] = [
     ],
   },
   {
-    slug: "bekzod-toshmatov", name: "Bekzod Toshmatov", role: "Televizor va audio texnika", cats: ["tv", "audio"],
+    slug: "bekzod-toshmatov", region: "Urgut", address: "Urgut tumani, Urgut sh., Alisher Navoiy ko'chasi, 23", landmark: "Tuman hokimligi yonida", name: "Bekzod Toshmatov", role: "Televizor va audio texnika", cats: ["tv", "audio"],
     years: 14, rating: 4.8, jobs: 4010, color: "#2bd46b", status: "online",
     bio: "Kineskopli televizorlar davridan beri ishlaydi. Bugun LED/OLED panellar, quvvat bloklari va professional audio kuchaytirgichlar bilan ishlaydi.",
     skills: ["LED podsvetka", "Quvvat bloki ta'miri", "T-con / main plata", "Kuchaytirgichlar"],
@@ -145,7 +152,7 @@ export const MASTERS: Master[] = [
     ],
   },
   {
-    slug: "sardor-yusupov", name: "Sardor Yusupov", role: "Maishiy texnika ustasi", cats: ["home"],
+    slug: "sardor-yusupov", region: "Pastdarg'om", address: "Pastdarg'om tumani, Juma sh., Mustaqillik ko'chasi, 5", landmark: "Viloyat bo'ylab uyga chiqadi", name: "Sardor Yusupov", role: "Maishiy texnika ustasi", cats: ["home"],
     years: 9, rating: 4.7, jobs: 2630, color: "#ffc93a", status: "off",
     bio: "Kir yuvish mashinalari, mikroto'lqinli pechlar va konditsionerlar. Uyga chiqib ta'mirlash xizmati asosan uning zimmasida.",
     skills: ["Kir yuvish mashinalari", "Konditsioner servis", "Mikroto'lqinli pech", "Uyga chiqish"],
@@ -157,7 +164,7 @@ export const MASTERS: Master[] = [
     ],
   },
   {
-    slug: "otabek-nazarov", name: "Otabek Nazarov", role: "O'yin konsollari va gadjetlar", cats: ["game", "audio", "phone"],
+    slug: "otabek-nazarov", region: "Samarqand sh.", address: "Samarqand sh., Gagarin ko'chasi, 61", landmark: "Siyob bozori yaqinida", name: "Otabek Nazarov", role: "O'yin konsollari va gadjetlar", cats: ["game", "audio", "phone"],
     years: 5, rating: 4.9, jobs: 1180, color: "#3ad4ff", status: "busy",
     bio: "PlayStation va Xbox konsollari, joystiklar, simsiz quloqchinlar. O'zi ham geymer — konsolni qanday \"sevish\" kerakligini biladi.",
     skills: ["HDMI port almashtirish", "Joystik drift", "Konsol tozalash", "TWS quloqchinlar"],

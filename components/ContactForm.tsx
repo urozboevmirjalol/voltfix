@@ -3,6 +3,12 @@ import { useEffect, useState } from "react";
 import { DEVICES, MASTERS } from "@/lib/data";
 import { PREFILL_EVENT, type Prefill } from "./Calculator";
 
+// Android ilovada (statik build) ariza sayt API'siga yuboriladi
+const API_BASE = (process.env.NEXT_PUBLIC_API_BASE || "").replace(/\/$/, "");
+const IS_APP = process.env.NEXT_PUBLIC_MOBILE === "1";
+const CAN_SEND = !IS_APP || !!API_BASE;
+export const SHOP_PHONE = "+998900000000";
+
 type State = { kind: "idle" | "sending" | "ok" | "err"; text?: string };
 
 export default function ContactForm() {
@@ -32,9 +38,10 @@ export default function ContactForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!CAN_SEND) { window.location.href = `tel:${SHOP_PHONE}`; return; }
     setSt({ kind: "sending", text: "Yuborilmoqda…" });
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch(`${API_BASE}/api/contact`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, phone, device, master, message, website }),
@@ -46,7 +53,8 @@ export default function ContactForm() {
       setTimeout(() => setToast(null), 3500);
       setName(""); setPhone("+998 "); setMessage(""); setMaster("");
     } catch (err) {
-      setSt({ kind: "err", text: err instanceof Error ? err.message : "Xatolik yuz berdi." });
+      const offline = typeof navigator !== "undefined" && !navigator.onLine;
+      setSt({ kind: "err", text: offline ? "Internet aloqasi yo'q. Ulanib, qayta urinib ko'ring." : err instanceof Error && err.message !== "Failed to fetch" ? err.message : "Server bilan bog'lanib bo'lmadi. Qayta urinib ko'ring." });
     }
   }
 
@@ -80,8 +88,9 @@ export default function ContactForm() {
         </div>
         <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} />
         <button className="btn volt" type="submit" disabled={st.kind === "sending"}>
-          {st.kind === "sending" ? "Yuborilmoqda…" : "Arizani yuborish"} <span className="arrow">→</span>
+          {st.kind === "sending" ? "Yuborilmoqda…" : CAN_SEND ? "Arizani yuborish" : "Qo'ng'iroq qilish"} <span className="arrow">→</span>
         </button>
+        {IS_APP && <a href={`tel:${SHOP_PHONE}`} className="map-link" style={{ color: "#b9b7ae", textAlign: "center" }}>yoki to&apos;g&apos;ridan-to&apos;g&apos;ri qo&apos;ng&apos;iroq qiling: +998 90 000 00 00</a>}
         <div className={`form-status ${st.kind}`} role="status">{st.kind !== "idle" && st.kind !== "sending" ? st.text : ""}</div>
       </form>
       <div className={`toast ${toast ? "show" : ""}`}><span style={{ color: "var(--volt)" }}>⚡</span><span>{toast}</span></div>

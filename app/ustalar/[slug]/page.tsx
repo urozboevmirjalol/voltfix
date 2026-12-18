@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import MasterCard, { Avatar, Status } from "@/components/MasterCard";
+import MasterCard, { Avatar, PinIcon, Status, mapUrl } from "@/components/MasterCard";
 import { MASTERS, catName, fmt, masterBySlug } from "@/lib/data";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -33,6 +33,10 @@ export default async function MasterPage({ params }: Props) {
           <div className="info-row"><span>Tajriba</span><b>{m.years} yil</b></div>
           <div className="info-row"><span>Bajarilgan ta&apos;mir</span><b>{fmt(m.jobs)}</b></div>
           <div className="info-row"><span>Ish vaqti</span><b style={{ textAlign: "right" }}>{m.schedule}</b></div>
+          <div className="addr-box">
+            <div className="m-addr"><PinIcon /><span><b>{m.address}</b><br /><small>{m.landmark}</small></span></div>
+            <a href={mapUrl(m.address)} target="_blank" rel="noopener noreferrer" className="map-link">Xaritada ochish ↗</a>
+          </div>
           <Link href={`/?usta=${m.slug}#aloqa`} className="btn volt" style={{ justifyContent: "center" }}>
             Shu ustaga yozilish <span className="arrow">→</span>
           </Link>

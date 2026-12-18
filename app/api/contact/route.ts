@@ -3,6 +3,23 @@ import { masterBySlug } from "@/lib/data";
 
 export const runtime = "nodejs";
 
+// Android ilova (Capacitor WebView) shu manbalardan so'rov yuboradi
+const APP_ORIGINS = ["https://localhost", "http://localhost", "capacitor://localhost"];
+function cors(req: Request): Record<string, string> {
+  const origin = req.headers.get("origin") || "";
+  if (!APP_ORIGINS.includes(origin)) return {};
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    Vary: "Origin",
+  };
+}
+export function OPTIONS(req: Request) {
+  return new Response(null, { status: 204, headers: cors(req) });
+}
+
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
@@ -18,6 +35,12 @@ function limited(ip: string) {
 }
 
 export async function POST(req: Request) {
+  const res = await handle(req);
+  for (const [k, v] of Object.entries(cors(req))) res.headers.set(k, v);
+  return res;
+}
+
+async function handle(req: Request): Promise<Response> {
   let body: Record<string, unknown>;
   try {
     body = await req.json();
@@ -59,6 +82,7 @@ export async function POST(req: Request) {
     `📞 <b>Telefon:</b> <a href="tel:${tel}">${esc(phone)}</a>`,
     `🔧 <b>Qurilma:</b> ${esc(device || "—")}`,
     `🧑‍🔧 <b>Usta:</b> ${master ? esc(master.name) : "Navbatchi usta"}`,
+    ...(master ? [`📍 <b>Filial:</b> ${esc(master.address)}`] : []),
     "",
     `📝 <b>Muammo:</b>\n${message ? esc(message) : "—"}`,
     "",

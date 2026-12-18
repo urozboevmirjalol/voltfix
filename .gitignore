@@ -6,3 +6,12 @@ out
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# mobil build
+out
+.api-mobile-tmp
+mobile-keys
+android/keystore.properties
+*.jks
+*.keystore
+dist
